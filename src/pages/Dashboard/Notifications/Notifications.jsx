@@ -3,11 +3,13 @@ import icons from "~/assets/js/icons";
 import PageHeader from "~/components/Global/PageHeader/PageHeader";
 import NotificationPanel from "~/components/Dashboard/Notifications/NotificationPanel";
 import NotificationHistory from "~/components/Dashboard/Notifications/NotificationHistory";
+import PwaInstallsAnalytics from "~/components/Dashboard/Notifications/PwaInstallsAnalytics";
 import { classNames } from "~/utilities/classNames";
 
 const TABS = [
   { id: "compose", label: "Compose", icon: icons.send },
   { id: "history", label: "History", icon: icons.clockCounter },
+  { id: "pwa", label: "PWA Installs & Reach", icon: icons.analytics || icons.users },
 ];
 
 const Notifications = () => {
@@ -24,7 +26,7 @@ const Notifications = () => {
     <div>
       <PageHeader
         title="Push Notifications"
-        subtitle="Send and manage push notifications to mobile app users"
+        subtitle="Send push notifications to mobile app & installed PWA users, and track PWA installations"
       />
 
       {/* Tabs */}
@@ -54,6 +56,8 @@ const Notifications = () => {
       {activeTab === "history" && (
         <NotificationHistory key={refreshKey} />
       )}
+
+      {activeTab === "pwa" && <PwaInstallsAnalytics />}
     </div>
   );
 };

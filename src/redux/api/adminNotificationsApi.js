@@ -33,6 +33,20 @@ const adminNotificationsApi = api.injectEndpoints({
       query: (id) => ({ url: `/admin/notifications/${id}/stats` }),
       transformResponse: (response) => response.data,
     }),
+
+    // Get PWA installation analytics and installed device list
+    getPwaInstalls: build.query({
+      query: ({ page = 1, limit = 15, platform, search, pushOnly } = {}) => {
+        const params = new URLSearchParams();
+        params.append("page", String(page));
+        params.append("limit", String(limit));
+        if (platform) params.append("platform", platform);
+        if (search) params.append("search", search);
+        if (pushOnly) params.append("pushOnly", "true");
+        return { url: `/admin/notifications/pwa-installs?${params.toString()}` };
+      },
+      transformResponse: (response) => response.data,
+    }),
   }),
 });
 
@@ -40,6 +54,7 @@ export const {
   useSendAdminNotificationMutation,
   useGetAdminNotificationHistoryQuery,
   useGetAdminNotificationStatsQuery,
+  useGetPwaInstallsQuery,
 } = adminNotificationsApi;
 
 export default adminNotificationsApi;
