@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import Button from "~/components/Global/Button/Button";
@@ -7,15 +7,16 @@ import ConfirmationModal from "~/components/Global/ConfirmationModal/Confirmatio
 import PageHeader from "~/components/Global/PageHeader/PageHeader";
 import Table from "~/components/Global/Table/Table";
 import icons from "~/assets/js/icons";
-import { useCreateBackupMutation, useListBackupsQuery, useDeleteBackupMutation, useLazyDownloadBackupQuery } from "~/redux/api/backupApi";
+import { useCreateBackupMutation, useListBackupsQuery, useDeleteBackupMutation } from "~/redux/api/backupApi";
 import formatDate from "~/utilities/fomartDate";
+import { downloadAuthenticatedFile } from "~/utilities/downloadAuthenticatedFile";
 
 const SystemSettings = () => {
+  const dispatch = useDispatch();
   const accessToken = useSelector((state) => state.token.accessToken);
   const [createBackup, { isLoading: isCreating }] = useCreateBackupMutation();
   const { data: backupsData, isLoading: isLoadingBackups, refetch } = useListBackupsQuery();
   const [deleteBackup] = useDeleteBackupMutation();
-  const [getDownloadUrl] = useLazyDownloadBackupQuery();
   const [deletingBackup, setDeletingBackup] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [downloadingBackup, setDownloadingBackup] = useState(null);
@@ -33,20 +34,19 @@ const SystemSettings = () => {
   const handleDownloadBackup = async (item) => {
     try {
       setDownloadingBackup(item.filename);
-      
-      const blob = await getDownloadUrl(item.filename).unwrap();
-      
-      // Create a temporary URL and trigger download
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${item.filename}.zip`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      
-      toast.success("Download completed");
+      const downloadName = item.filename?.endsWith(".zip")
+        ? item.filename
+        : `${item.filename}.zip`;
+
+      await downloadAuthenticatedFile({
+        path: `/backup/download/${encodeURIComponent(item.filename)}`,
+        filename: downloadName,
+        accessToken,
+        dispatch,
+        mimeType: "application/zip",
+      });
+
+      toast.success("Backup download started");
     } catch (error) {
       console.error("Download error:", error);
       toast.error(error?.message || "Failed to download backup");
@@ -202,7 +202,7 @@ const SystemSettings = () => {
           </div>
           <div className="border rounded-lg p-4">
             <p className="text-sm text-gray-600 mb-1">Backup Location</p>
-            <p className="font-semibold">Server: /backups</p>
+            <p className="font-semibold">Cloud Storage (Cloudinary)</p>
           </div>
           <div className="border rounded-lg p-4">
             <p className="text-sm text-gray-600 mb-1">Backup Schedule</p>
