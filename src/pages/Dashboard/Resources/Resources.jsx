@@ -92,7 +92,7 @@ const Resources = () => {
         ) : null}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
           {allResources?.items?.map((res) => (
-            <Link key={res.slug} to={`/resources/${res.slug}`}>
+            <Link key={res.slug} to={`/resources/${encodeURIComponent(res.slug)}`}>
               <ItemCard
                 image={res?.featuredImage}
                 title={res.title}

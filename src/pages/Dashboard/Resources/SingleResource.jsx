@@ -11,6 +11,7 @@ import {
   useUpdateResourceBySlugMutation,
 } from "~/redux/api/resourcesApi";
 import formatDate from "~/utilities/fomartDate";
+import { extractYouTubeVideoId, getYouTubeEmbedUrl, getYouTubeWatchUrl, isYouTubeUrl } from "~/utilities/youtube";
 
 const SingleResource = () => {
   const { slug } = useParams();
@@ -37,6 +38,14 @@ const SingleResource = () => {
       });
   };
 
+  const youtubeVideoId = extractYouTubeVideoId(singleRes?.sourceUrl, singleRes?.slug || slug);
+  const showYouTubePlayer =
+    Boolean(youtubeVideoId) &&
+    (["webinar", "others", "video"].includes(singleRes?.category?.toLowerCase()) ||
+      isYouTubeUrl(singleRes?.sourceUrl));
+  const youtubeEmbedUrl = getYouTubeEmbedUrl(youtubeVideoId);
+  const youtubeWatchUrl = getYouTubeWatchUrl(youtubeVideoId, singleRes?.sourceUrl);
+
   return (
     <div>
       <BackButton label="Back to Resources" to="/resources" />
@@ -60,17 +69,32 @@ const SingleResource = () => {
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(singleRes?.description || "") }}
         />
 
-        {["Webinar", "Others"].includes(singleRes?.category) && (
-          <div className="relative pb-[56.25%] h-0 overflow-hidden mb-8">
-            <iframe
-              className="absolute top-0 left-0 w-full h-full border-0"
-              width="560"
-              height="315"
-              src={`https://www.youtube.com/embed/${slug}`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              title="Embedded youtube"
-            />
+        {showYouTubePlayer && (
+          <div className="mb-8 space-y-2">
+            <div className="relative pb-[56.25%] h-0 overflow-hidden rounded-xl bg-black">
+              <iframe
+                className="absolute top-0 left-0 w-full h-full border-0"
+                width="560"
+                height="315"
+                src={youtubeEmbedUrl}
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                title={singleRes?.title || "CMDA YouTube Resource"}
+              />
+            </div>
+            {youtubeWatchUrl && (
+              <div className="flex justify-end">
+                <a
+                  href={youtubeWatchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  Watch on YouTube &rarr;
+                </a>
+              </div>
+            )}
           </div>
         )}
 

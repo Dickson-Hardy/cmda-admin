@@ -8,15 +8,15 @@ const resourcesApi = api.injectEndpoints({
       providesTags: ["RESOURCES"],
     }),
     getResourceBySlug: build.query({
-      query: (slug) => ({ url: `/resources/${slug}` }),
+      query: (slug) => ({ url: `/resources/${encodeURIComponent(slug)}` }),
       transformResponse: (response) => response.data,
     }),
     updateResourceBySlug: build.mutation({
-      query: (slug) => ({ url: `/resources/${slug}`, method: "PATCH" }),
+      query: (slug) => ({ url: `/resources/${encodeURIComponent(slug)}`, method: "PATCH" }),
       invalidatesTags: ["RESOURCES", "RSC_STATS"],
     }),
     deleteResourceBySlug: build.mutation({
-      query: (slug) => ({ url: `/resources/${slug}`, method: "DELETE" }),
+      query: (slug) => ({ url: `/resources/${encodeURIComponent(slug)}`, method: "DELETE" }),
       invalidatesTags: ["RESOURCES", "RSC_STATS"],
     }),
     createResource: build.mutation({
