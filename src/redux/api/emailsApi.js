@@ -31,6 +31,26 @@ const emailsApi = api.injectEndpoints({
       }),
       transformResponse: (response) => response,
     }),
+    getPaystackWebhookEvents: build.query({
+      query: ({ page = 1, perPage = 25, event, status } = {}) => ({
+        url: "/admin/paystack/webhook-events",
+        params: {
+          page,
+          perPage,
+          ...(event ? { event } : {}),
+          ...(status ? { status } : {}),
+        },
+      }),
+      transformResponse: (response) => response,
+    }),
+    resendPaystackWebhookEvents: build.mutation({
+      query: (ids) => ({
+        url: "/admin/paystack/webhook-events/resend",
+        method: "POST",
+        body: { ids },
+      }),
+      transformResponse: (response) => response,
+    }),
   }),
 });
 
@@ -41,6 +61,9 @@ export const {
   useGetQueueStatusQuery,
   useSearchPaystackTransactionsQuery,
   useLazySearchPaystackTransactionsQuery,
+  useGetPaystackWebhookEventsQuery,
+  useLazyGetPaystackWebhookEventsQuery,
+  useResendPaystackWebhookEventsMutation,
 } = emailsApi;
 
 export default emailsApi;
