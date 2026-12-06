@@ -57,7 +57,11 @@ const Products = () => {
       const [value, item] = [info.getValue(), info.row.original];
       return col.accessor === "name" ? (
         <div className="inline-flex gap-2 items-center font-medium">
-          <img src={item.featuredImageUrl} className="size-14 rounded-lg bg-onPrimaryContainer" />
+          <img
+            src={item.featuredImageUrl}
+            alt={item.name || "Product image"}
+            className="size-14 rounded-lg object-cover bg-onPrimaryContainer"
+          />
           {item.name}
         </div>
       ) : col.accessor === "createdAt" ? (
@@ -68,17 +72,28 @@ const Products = () => {
         formatCurrency(value, "USD")
       ) : col.accessor === "action" ? (
         <div className="inline-flex items-center gap-3 text-gray-dark">
-          <button type="button" onClick={() => handleAction(item, "view")} className="text-sm">
+          <button
+            type="button"
+            onClick={() => handleAction(item, "view")}
+            aria-label={`View ${item.name}`}
+            className="text-sm"
+          >
             {icons.eye}
           </button>
           <button
             type="button"
-            onClick={() => navigate(`/products/create?edit=${item.slug}`, { state: { product: item } })}
+            onClick={() => navigate(`/products/create?slug=${item.slug}`, { state: { product: item } })}
+            aria-label={`Edit ${item.name}`}
             className="text-sm"
           >
             {icons.pencil}
           </button>
-          <button type="button" onClick={() => handleAction(item, "delete")} className="text-lg">
+          <button
+            type="button"
+            onClick={() => handleAction(item, "delete")}
+            aria-label={`Delete ${item.name}`}
+            className="text-lg"
+          >
             {icons.delete}
           </button>
         </div>

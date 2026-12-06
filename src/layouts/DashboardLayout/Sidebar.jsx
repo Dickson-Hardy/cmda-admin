@@ -1,8 +1,8 @@
 import { classNames } from "~/utilities/classNames";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import icons from "~/assets/js/icons";
 import { useDispatch } from "react-redux";
-import { setUser } from "~/redux/features/auth/authSlice";
+import { logout, setUser } from "~/redux/features/auth/authSlice";
 import { clearTokens } from "~/redux/features/auth/tokenSlice";
 import Logo from "~/components/Global/Logo/Logo";
 import ConfirmationModal from "~/components/Global/ConfirmationModal/ConfirmationModal";
@@ -10,13 +10,15 @@ import { useEffect, useState } from "react";
 
 const Sidebar = ({ isOpen, onToggleSidebar, navLinks = [], unreadMessagesCount }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const [logoutOpen, setLogoutOpen] = useState(false);
 
   const handleLogout = () => {
-    window.location.href = "/login";
     dispatch(clearTokens());
     dispatch(setUser(null));
+    dispatch(logout());
+    navigate("/login", { replace: true });
   };
 
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -89,7 +91,10 @@ const Sidebar = ({ isOpen, onToggleSidebar, navLinks = [], unreadMessagesCount }
                               )
                             }
                           >
-                            <span className="text-xl">{icons[child.icon]}</span> {child.title}
+                            <span className="text-xl">
+                              {typeof child.icon === "string" ? icons[child.icon] : child.icon}
+                            </span>{" "}
+                            {child.title}
                           </NavLink>
                         </li>
                       ))}

@@ -39,18 +39,18 @@ const SingleTraining = () => {
     ...col,
     cell: (info) => {
       const [value, item] = [info.getValue(), info.row.original];
-      return col.accessor === "user.role" ? (
+      return col.accessor === "role" ? (
         <span
           className={classNames(
             "capitalize px-4 py-2 rounded text-xs font-medium",
-            item.user.role === "Student"
+            item?.role === "Student"
               ? "bg-onPrimaryContainer text-primary"
-              : item.user.role === "Doctor"
+              : item?.role === "Doctor"
                 ? "bg-onSecondaryContainer text-secondary"
                 : "bg-onTertiaryContainer text-tertiary"
           )}
         >
-          {item.user.role}
+          {item?.role || "--"}
         </span>
       ) : col.accessor === "createdAt" ? (
         formatDate(value).date

@@ -33,7 +33,7 @@ const pendingPaymentsApi = api.injectEndpoints({
           ...(bulkRefresh ? { bulkRefresh: true } : { reference, type, source }),
         },
       }),
-      invalidatesTags: ["PENDING_PAYMENTS", "PENDING_STATS", "SUBSCRIPTIONS", "DONATIONS", "EVENTS"],
+      invalidatesTags: ["PENDING_PAYMENTS", "PENDING_STATS", "SUBS", "SUB_STATS", "DONATIONS", "EVENTS"],
     }),
 
     // Get pending event registrations specifically
@@ -89,7 +89,7 @@ const pendingPaymentsApi = api.injectEndpoints({
         method: "POST",
         body: { reference, type, confirmationData },
       }),
-      invalidatesTags: ["PENDING_PAYMENTS", "PENDING_STATS", "SUBSCRIPTIONS", "DONATIONS", "EVENTS"],
+      invalidatesTags: ["PENDING_PAYMENTS", "PENDING_STATS", "SUBS", "SUB_STATS", "DONATIONS", "EVENTS"],
     }),
 
     // Get payment verification details

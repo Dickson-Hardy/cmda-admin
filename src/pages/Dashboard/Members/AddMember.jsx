@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -35,26 +36,49 @@ const AddMember = () => {
     formState: { errors },
     handleSubmit,
     watch,
+    reset,
   } = useForm({
     mode: "all",
     defaultValues: {
       role: member?.role || "Student",
-      firstName: member?.firstName,
-      middleName: member?.middleName,
-      lastName: member?.lastName,
-      phone: member?.phone,
-      region: member?.region,
-      dateOfBirth: member?.dateOfBirth?.slice(0, 10),
-      email: member?.email,
-      admissionYear: member?.admissionYear,
-      gender: member?.gender,
-      yearOfStudy: member?.yearOfStudy,
-      licenseNumber: member?.licenseNumber,
-      specialty: member?.specialty,
-      yearsOfExperience: member?.yearsOfExperience,
+      firstName: member?.firstName || "",
+      middleName: member?.middleName || "",
+      lastName: member?.lastName || "",
+      phone: member?.phone || "",
+      region: member?.region || "",
+      dateOfBirth: member?.dateOfBirth?.slice(0, 10) || "",
+      email: member?.email || "",
+      admissionYear: member?.admissionYear || "",
+      gender: member?.gender || "",
+      yearOfStudy: member?.yearOfStudy || "",
+      licenseNumber: member?.licenseNumber || "",
+      specialty: member?.specialty || "",
+      yearsOfExperience: member?.yearsOfExperience || "",
       memberCategory: member?.memberCategory || "",
     },
   });
+
+  useEffect(() => {
+    if (edit && member) {
+      reset({
+        role: member.role || "Student",
+        firstName: member.firstName || "",
+        middleName: member.middleName || "",
+        lastName: member.lastName || "",
+        phone: member.phone || "",
+        region: member.region || "",
+        dateOfBirth: member.dateOfBirth?.slice(0, 10) || "",
+        email: member.email || "",
+        admissionYear: member.admissionYear || "",
+        gender: member.gender || "",
+        yearOfStudy: member.yearOfStudy || "",
+        licenseNumber: member.licenseNumber || "",
+        specialty: member.specialty || "",
+        yearsOfExperience: member.yearsOfExperience || "",
+        memberCategory: member.memberCategory || "",
+      });
+    }
+  }, [edit, member, reset]);
 
   const role = watch("role");
   const memberCategory = watch("memberCategory");
@@ -69,11 +93,20 @@ const AddMember = () => {
     if (!normalizedPayload.dateOfBirth) delete normalizedPayload.dateOfBirth;
 
     if (edit && member?._id) {
-      updateMember({ id: edit, body: normalizedPayload })
+      const { email: _email, role: _role, memberCategory: _memberCategory, ...updateBody } = normalizedPayload;
+      Object.keys(updateBody).forEach((key) => {
+        if (updateBody[key] === "" || updateBody[key] === undefined) {
+          delete updateBody[key];
+        }
+      });
+      updateMember({ id: edit, body: updateBody })
         .unwrap()
         .then(() => {
           toast.success("Member profile UPDATED");
           navigate(-1);
+        })
+        .catch((error) => {
+          toast.error(error?.data?.message || "Failed to update member");
         });
     } else {
       // Use simplified admin creation endpoint

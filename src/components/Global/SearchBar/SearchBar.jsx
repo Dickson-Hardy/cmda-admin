@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import icons from "~/assets/js/icons";
 import { classNames } from "~/utilities/classNames";
 
 const SearchBar = ({
   placeholder = "Search...",
   className,
-  onSearch = console.log, // function to handle the search, it contains inputValue as a params
+  onSearch = () => {},
 }) => {
   const [inputValue, setInputValue] = useState("");
+  const inputId = useId();
 
   return (
     <form
@@ -35,9 +36,13 @@ const SearchBar = ({
             />
           </svg>
         </div>
+        <label htmlFor={inputId} className="sr-only">
+          {placeholder}
+        </label>
         <input
           type="text"
-          id="search-input"
+          id={inputId}
+          aria-label={placeholder}
           value={inputValue}
           className={classNames(
             "h-12 border border-gray-300 text-ink placeholder:text-gray-400",
@@ -51,6 +56,7 @@ const SearchBar = ({
         {inputValue && (
           <button
             type="button"
+            aria-label="Clear search"
             onClick={() => {
               setInputValue("");
               onSearch("");

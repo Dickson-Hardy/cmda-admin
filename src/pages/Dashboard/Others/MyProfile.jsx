@@ -27,6 +27,7 @@ const MyProfile = () => {
   const {
     register: registerPwd,
     handleSubmit: handlePwdSubmit,
+    watch: watchPwd,
     formState: { errors: pwdErrors },
   } = useForm({ mode: "all" });
 
@@ -50,7 +51,7 @@ const MyProfile = () => {
   };
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col md:flex-row gap-6">
       <section className="w-full md:w-1/2 bg-white rounded-xl shadow p-6">
         <h3 className="text-lg font-bold mb-4">Profile Info</h3>
         <div className="flex justify-center mb-4">
@@ -99,7 +100,16 @@ const MyProfile = () => {
               <li>&#8226; One special character (@$!%*?&)</li>
             </ul>
           </div>
-          <TextInput label="confirmPassword" type="password" register={registerPwd} errors={pwdErrors} required />
+          <TextInput
+            label="confirmPassword"
+            type="password"
+            register={registerPwd}
+            errors={pwdErrors}
+            required
+            rules={{
+              validate: (value) => value === watchPwd("newPassword") || "Passwords do not match",
+            }}
+          />
           <Button label="Change Password" type="submit" loading={isChanging} className="ml-auto w-full md:w-1/2" />
         </form>
       </section>

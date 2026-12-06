@@ -4,27 +4,28 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "sans-serif"],
+        sans: ["Raleway", "sans-serif"],
       },
       colors: {
-        // CMDA brand — purple system (primary #994279, dark #6E2F50)
-        primary: "#994279",
+        // CMDA brand — aligned with member frontend & mobile
+        primary: "#994279", // student
+        primaryDark: "#6E2F50",
         dark: "#6E2F50",
         onPrimary: "#F5ECF2",
-        primaryContainer: "#6E2F50",
+        primaryContainer: "#2C1323",
         onPrimaryContainer: "#E0C6D7",
         primaryTint: "#F7EAF2",
         primaryTint2: "#F4EEF2",
-        // secondary = brand dark purple (accent variant of primary)
-        secondary: "#6E2F50",
-        onSecondary: "#F4EEF2",
-        secondaryContainer: "#6E2F50",
-        onSecondaryContainer: "#F4EEF2",
-        // tertiary = brand neutral (charcoal accent)
-        tertiary: "#333333",
-        onTertiary: "#F4F4F4",
-        tertiaryContainer: "#333333",
-        onTertiaryContainer: "#F4F4F4",
+        // secondary = doctor arm (green)
+        secondary: "#117E45",
+        onSecondary: "#E7F2EC",
+        secondaryContainer: "#03140B",
+        onSecondaryContainer: "#B8D8C7",
+        // tertiary = global network arm (blue)
+        tertiary: "#0E05A1",
+        onTertiary: "#F3F2FA",
+        tertiaryContainer: "#030014",
+        onTertiaryContainer: "#DBD9F1",
         // neutrals
         ink: "#333333",
         muted: "#666666",

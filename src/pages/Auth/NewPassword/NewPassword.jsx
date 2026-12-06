@@ -12,6 +12,7 @@ const NewPassword = () => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm({ mode: "all" });
 
@@ -21,10 +22,11 @@ const NewPassword = () => {
   const [passwordReset, { isLoading }] = usePasswordResetMutation();
 
   const handleResetPassword = async (payload) => {
-    passwordReset(payload)
+    const { confirmPassword: _confirmPassword, ...resetPayload } = payload;
+    passwordReset(resetPayload)
       .unwrap()
       .then(() => setConfirm(true))
-      .catch((error) => toast.error(error));
+      .catch((error) => toast.error(error?.data?.message || error?.message || "Failed to reset password"));
   };
 
   return (
@@ -52,6 +54,13 @@ const NewPassword = () => {
               errors={errors}
               placeholder="Enter password"
               className="text-gray-500"
+              rules={{
+                minLength: { value: 8, message: "Password must be at least 8 characters" },
+                pattern: {
+                  value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
+                  message: "Must contain uppercase, lowercase, number & special character",
+                },
+              }}
             />
           </div>
           <div className="mb-4  text-gray-500">
@@ -61,8 +70,11 @@ const NewPassword = () => {
               required={true}
               register={register}
               errors={errors}
-              placeholder="Enter password"
+              placeholder="Confirm new password"
               className="text-gray-500"
+              rules={{
+                validate: (value) => value === watch("newPassword") || "Passwords do not match",
+              }}
             />
           </div>
 

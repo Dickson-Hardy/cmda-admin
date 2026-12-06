@@ -19,6 +19,7 @@ const CreateEvent = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const slug = searchParams.get("slug");
+  const isConferenceQuery = searchParams.get("type") === "conference";
   const { data: evt } = useGetEventBySlugQuery(slug, { skip: !slug });
   const [createEvent, { isLoading: isCreating }] = useCreateEventMutation();
   const [updateEvent, { isLoading: isUpdating }] = useUpdateEventBySlugMutation();
@@ -47,7 +48,7 @@ const CreateEvent = () => {
         optionsText: (field.options || []).join("\n"),
       })),
       // Conference fields
-      isConference: evt?.isConference || false,
+      isConference: evt?.isConference || isConferenceQuery || false,
       conferenceType: evt?.conferenceConfig?.conferenceType || evt?.conferenceConfig?.type,
       conferenceZone: evt?.conferenceConfig?.zone,
       conferenceRegion: evt?.conferenceConfig?.region,
@@ -74,22 +75,54 @@ const CreateEvent = () => {
     control,
     watch,
     setValue,
+    reset,
   } = methods;
 
   useEffect(() => {
     if (slug && evt) {
       setImage(evt.featuredImageUrl);
-      setValue("accommodationOptions", evt.accommodationOptions || []);
-      setValue("accommodationSelectionRequired", Boolean(evt.accommodationSelectionRequired));
-      setValue(
-        "registrationFields",
-        (evt.registrationFields || []).map((field) => ({
+      reset({
+        name: evt.name || "",
+        description: evt.description || "",
+        linkOrLocation: evt.linkOrLocation || "",
+        externalUrl: evt.externalUrl || "",
+        eventType: evt.eventType || "",
+        eventTags: evt.eventTags || [],
+        membersGroup: evt.membersGroup || [],
+        eventDateTime: evt.eventDateTime?.slice(0, 16) || "",
+        additionalInformation: evt.additionalInformation || "",
+        isPaid: Boolean(evt.isPaid),
+        paymentPlans:
+          evt.paymentPlans?.reduce((acc, { role, price, registrationPeriod }) => {
+            const key = registrationPeriod ? `${role}_${registrationPeriod}` : role;
+            acc[key] = +price;
+            return acc;
+          }, {}) || {},
+        accommodationOptions: evt.accommodationOptions || [],
+        accommodationSelectionRequired: Boolean(evt.accommodationSelectionRequired),
+        registrationFields: (evt.registrationFields || []).map((field) => ({
           ...field,
           optionsText: (field.options || []).join("\n"),
-        }))
-      );
+        })),
+        isConference: Boolean(evt.isConference),
+        conferenceType: evt.conferenceConfig?.conferenceType || evt.conferenceConfig?.type || "",
+        conferenceZone: evt.conferenceConfig?.zone || "",
+        conferenceRegion: evt.conferenceConfig?.region || "",
+        regularRegistrationEndDate: evt.conferenceConfig?.regularRegistrationEndDate?.slice(0, 16) || "",
+        lateRegistrationEndDate: evt.conferenceConfig?.lateRegistrationEndDate?.slice(0, 16) || "",
+        paystackSplitCode: evt.conferenceConfig?.paystackSplitCode || "",
+        usePayPalForGlobal: Boolean(evt.conferenceConfig?.usePayPalForGlobal),
+        requiresSubscription: evt.requiresSubscription !== false,
+        virtualMeetingPlatform: evt.virtualMeetingInfo?.platform || "",
+        virtualMeetingLink: evt.virtualMeetingInfo?.meetingLink || "",
+        virtualMeetingId: evt.virtualMeetingInfo?.meetingId || "",
+        virtualMeetingPasscode: evt.virtualMeetingInfo?.passcode || "",
+        virtualMeetingDialIn: evt.virtualMeetingInfo?.dialInNumbers || "",
+        virtualMeetingInstructions: evt.virtualMeetingInfo?.additionalInstructions || "",
+        isExternalProgram: Boolean(evt.externalUrl && !evt.linkOrLocation),
+      });
     }
-  }, [evt, setValue, slug]);
+  }, [evt, reset, slug]);
   const [featuredImage, setFeaturedImage] = useState();
   const [image, setImage] = useState(null);
 

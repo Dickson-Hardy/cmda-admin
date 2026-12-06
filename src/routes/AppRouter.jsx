@@ -38,6 +38,7 @@ import AddMember from "~/pages/Dashboard/Members/AddMember";
 import MemberOnboardingAnalytics from "~/pages/Dashboard/Members/MemberOnboardingAnalytics";
 import LifetimeMemberImport from "~/pages/Dashboard/Members/LifetimeMemberImport";
 import SystemSettings from "~/pages/Dashboard/Settings/SystemSettings";
+import ReceiptSettings from "~/pages/Dashboard/Settings/ReceiptSettings";
 import Notifications from "~/pages/Dashboard/Notifications/Notifications";
 import ProjectDeliverables from "~/pages/Dashboard/ProjectDeliverables/ProjectDeliverables";
 import ServiceSubscriptions from "~/pages/Dashboard/ServiceSubscriptions/ServiceSubscriptions";
@@ -45,24 +46,21 @@ import ZellePayments from "~/pages/Dashboard/Payments/ZellePayments";
 import SupportInbox from "~/pages/Dashboard/Support/SupportInbox";
 import PaystackSearch from "~/pages/PaystackSearch/PaystackSearch";
 
-export default function AppRouter() {
+const ErrorDisplay = () => {
   const isAuthenticated = useSelector((state) => Boolean(state.auth.isAuthenticated));
+  return isAuthenticated ? (
+    <DashboardLayout withOutlet={false}>
+      <ErrorElement />
+    </DashboardLayout>
+  ) : (
+    <AuthLayout withOutlet={false}>
+      <ErrorElement />
+    </AuthLayout>
+  );
+};
 
-  // Use different layout to display error depending on authentication status
-  const ErrorDisplay = () => {
-    return isAuthenticated ? (
-      <DashboardLayout withOutlet={false}>
-        <ErrorElement />
-      </DashboardLayout>
-    ) : (
-      <AuthLayout withOutlet={false}>
-        <ErrorElement />
-      </AuthLayout>
-    );
-  };
-
-  // ================= ROUTES ======================= //
-  const router = createBrowserRouter([
+// ================= ROUTES ======================= //
+const router = createBrowserRouter([
     // Dashboard Pages
     {
       path: "/",
@@ -124,8 +122,16 @@ export default function AppRouter() {
             },
             {
               path: "settings",
-              element: <ProtectedRoutes restrictedRoles={["MemberManager", "FinanceManager"]} />,
-              children: [{ path: "system", element: <SystemSettings /> }],
+              children: [
+                {
+                  element: <ProtectedRoutes restrictedRoles={["MemberManager", "FinanceManager"]} />,
+                  children: [{ path: "system", element: <SystemSettings /> }],
+                },
+                {
+                  element: <ProtectedRoutes restrictedRoles={["MemberManager"]} />,
+                  children: [{ path: "receipts", element: <ReceiptSettings /> }],
+                },
+              ],
             },
             {
               path: "others",
@@ -151,13 +157,19 @@ export default function AppRouter() {
     // Auth pages
     {
       element: <AuthLayout />,
+      errorElement: <ErrorDisplay />,
       children: [
         { path: "login", element: <Login /> },
         { path: "forgot-password", element: <ForgotPassword /> },
         { path: "reset-password", element: <NewPassword /> },
       ],
     },
+    {
+      path: "*",
+      element: <ErrorDisplay />,
+    },
   ]);
 
+export default function AppRouter() {
   return <RouterProvider router={router} />;
 }

@@ -97,8 +97,9 @@ const Dropdown = ({ toggleElement, children, className }) => {
         ref={toggleRef}
         id={id}
         style={{ visibility: openWrapper ? "visible" : "hidden" }}
+        onClick={() => setOpenWrapper(false)}
         className={classNames(
-          "absolute z-[2] transition-all duration-300 ease-in-out min-w-full",
+          "absolute z-30 transition-all duration-300 ease-in-out min-w-full",
           openWrapper ? "scale-100" : "scale-0",
           positionClass,
           originClass,

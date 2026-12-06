@@ -67,7 +67,7 @@ const Conferences = () => {
         <PageHeader
           title="Conferences Management"
           subtitle="Manage all conferences"
-          action={() => navigate("/events/create?type=conference")}
+          action={() => navigate("/events/create-event?type=conference")}
           actionLabel="Create Conference"
         />
       </div>
@@ -190,22 +190,25 @@ const Conferences = () => {
                       <td className="px-6 py-4 text-sm text-gray-900">{conference.registeredUsers?.length || 0}</td>
                       <td className="px-6 py-4 text-sm font-medium space-x-2">
                         <button
+                          type="button"
                           onClick={() => navigate(`/events/${conference.slug}`)}
                           className="text-primary hover:text-dark"
                         >
                           View
                         </button>
                         <button
-                          onClick={() => navigate(`/events/create?slug=${conference.slug}`)}
+                          type="button"
+                          onClick={() => navigate(`/events/create-event?slug=${conference.slug}`)}
                           className="text-primary hover:text-dark"
                         >
                           Edit
                         </button>
                         <button
-                          onClick={() => navigate(`/events/${conference.slug}/stats`)}
+                          type="button"
+                          onClick={() => navigate(`/events/${conference.slug}`)}
                           className="text-green-600 hover:text-green-900"
                         >
-                          Stats
+                          Details
                         </button>
                       </td>
                     </tr>

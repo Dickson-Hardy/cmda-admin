@@ -58,9 +58,10 @@ const SingleEvent = () => {
     ...col,
     cell: (info) => {
       const [value, item] = [info.getValue(), info.row.original];
-      const paymentPlan = evt.isPaid ? evt.paymentPlans?.find((x) => x.role == item.userId.role) : null;
+      const userRole = item?.userId?.role;
+      const paymentPlan = evt?.isPaid ? evt.paymentPlans?.find((x) => x.role == userRole) : null;
       let amount = paymentPlan?.price || 0;
-      amount = amount ? formatCurrency(amount, item.userId.role == "GlobalNetwork" ? "USD" : "NGN") : "FREE";
+      amount = amount ? formatCurrency(amount, userRole == "GlobalNetwork" ? "USD" : "NGN") : "FREE";
       return col.accessor === "amount" ? amount : col.accessor === "paymentReference" ? value || "N/A" : value || "--";
     },
     enableSorting: true,
@@ -77,10 +78,10 @@ const SingleEvent = () => {
     if (!evtStats?.registeredUsers) return;
     let filtered = evtStats.registeredUsers;
     if (role) {
-      filtered = filtered.filter((member) => member.userId.role === role);
+      filtered = filtered.filter((member) => member?.userId?.role === role);
     }
     if (region) {
-      filtered = filtered.filter((member) => member.userId.region === region);
+      filtered = filtered.filter((member) => member?.userId?.region === region);
     }
     setFilteredRegMembers(filtered);
   }, [role, region, evtStats?.registeredUsers]);
@@ -96,19 +97,19 @@ const SingleEvent = () => {
 
     // Format data rows
     const rows = filteredRegMembers.map((member) => [
-      member.paymentReference || "N/A",
-      evt.isPaid
+      member?.paymentReference || "N/A",
+      evt?.isPaid
         ? formatCurrency(
-            evt.paymentPlans.find((x) => x.role === member.userId.role)?.price || 0,
-            member.userId.role === "GlobalNetwork" ? "USD" : "NGN"
+            evt.paymentPlans?.find((x) => x.role === member?.userId?.role)?.price || 0,
+            member?.userId?.role === "GlobalNetwork" ? "USD" : "NGN"
           )
         : "FREE",
-      member.userId.membershipId,
-      member.userId.fullName,
-      member.userId.gender,
-      member.userId.email,
-      member.userId.role,
-      member.userId.region || "--",
+      member?.userId?.membershipId || "--",
+      member?.userId?.fullName || "--",
+      member?.userId?.gender || "--",
+      member?.userId?.email || "--",
+      member?.userId?.role || "--",
+      member?.userId?.region || "--",
     ]);
 
     // Convert array to CSV string

@@ -21,7 +21,7 @@ const ViewProductModal = ({ isOpen, onClose, product }) => {
                   : key === "createdAt"
                     ? formatDate(product?.[key]).dateTime
                     : key === "sizes"
-                      ? product?.[key].join(", ") || "N/A"
+                      ? (Array.isArray(product?.[key]) ? product[key].join(", ") : product?.[key]) || "N/A"
                       : product?.[key] || "N/A"}
               </p>
             </div>

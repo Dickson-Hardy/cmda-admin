@@ -23,7 +23,7 @@ const Events = () => {
   const [eventType, setEventType] = useState("");
   const {
     data: allEvents,
-    isLoadingEvents,
+    isLoading: isLoadingEvents,
     isFetching,
   } = useGetAllEventsQuery({
     page: currentPage,

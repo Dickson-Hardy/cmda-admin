@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { downloadAuthenticatedFile } from "~/utilities/downloadAuthenticatedFile";
 import {
   FiServer,
   FiCalendar,
@@ -37,6 +38,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
 const ServiceSubscriptions = () => {
+  const dispatch = useDispatch();
   const accessToken = useSelector((state) => state?.token?.accessToken);
   const skipAuthedQueries = !accessToken;
   const pageRef = useRef(null);
@@ -293,9 +295,18 @@ const ServiceSubscriptions = () => {
     }
   };
 
-  const handleDownloadInvoice = () => {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL;
-    window.open(`${baseUrl}/admin/service-subscriptions/expiring-invoice?days=${invoiceDays}`, "_blank");
+  const handleDownloadInvoice = async () => {
+    try {
+      await downloadAuthenticatedFile({
+        path: `/admin/service-subscriptions/expiring-invoice?days=${invoiceDays}`,
+        filename: `CMDA-Expiring-Services-Invoice-${invoiceDays}d.pdf`,
+        accessToken,
+        dispatch,
+      });
+      toast.success("Invoice downloaded successfully");
+    } catch (error) {
+      toast.error(error?.message || "Failed to download invoice");
+    }
   };
 
   const getStatusColor = (status) => {

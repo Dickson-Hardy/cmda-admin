@@ -22,7 +22,7 @@ const OverviewPage = () => {
   const navigate = useNavigate();
   const { data: devotionals } = useGetAllDevotionalsQuery();
   const { data: memberStats } = useGetMembersStatsQuery();
-  const { data: todayEvents, isLoadingEvents } = useGetAllEventsQuery({
+  const { data: todayEvents, isLoading: isLoadingEvents } = useGetAllEventsQuery({
     page: 1,
     limit: 3,
     eventDate: new Date().toISOString().split("T")[0],
@@ -49,7 +49,7 @@ const OverviewPage = () => {
     [memberStats]
   );
 
-  const { data: orders, isLoadingOrders } = useGetAllOrdersQuery({ page: 1, limit: 5 });
+  const { data: orders, isLoading: isLoadingOrders } = useGetAllOrdersQuery({ page: 1, limit: 5 });
 
   const COLUMNS = [
     { header: "Reference", accessor: "paymentReference" },
@@ -180,8 +180,8 @@ const OverviewPage = () => {
                     {icons.file}
                   </span>
 
-                  <h3 className="font-bold text-primary mb-1 text-lg mt-2">No Data Available</h3>
-                  <p className=" text-sm text-gray-600 mb-6">There are currently no data to display for this table</p>
+                  <h3 className="font-bold text-primary mb-1 text-lg mt-2">No Events Today</h3>
+                  <p className="text-sm text-gray-600 mb-6">There are no events scheduled for today.</p>
                 </div>
               </div>
             )}

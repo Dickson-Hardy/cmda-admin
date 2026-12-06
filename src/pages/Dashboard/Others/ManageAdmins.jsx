@@ -94,7 +94,7 @@ const ManageAdmins = () => {
   return (
     <div>
       <PageHeader
-        title="ManageAdmins"
+        title="Manage Admins"
         subtitle="Manage all admin roles and users"
         action={() => {
           setOpenCreate(true);

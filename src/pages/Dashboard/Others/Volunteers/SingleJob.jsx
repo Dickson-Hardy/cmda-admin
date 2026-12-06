@@ -24,6 +24,12 @@ const SingleVolunteerJob = () => {
       });
   };
 
+  const toLines = (val) => {
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (typeof val === "string") return val.split("\n").map((s) => s.trim()).filter(Boolean);
+    return [];
+  };
+
   return (
     <div>
       <BackButton label="Back to Volunteer" to="/others/jobs" />
@@ -40,8 +46,8 @@ const SingleVolunteerJob = () => {
 
         <div className="mt-8">
           <h4 className="text-sm text-gray-600 font-semibold uppercase mb-1">Responsibilities</h4>
-          {job?.responsibilities?.map((x) => (
-            <p key={x} className="mb-1 text-base">
+          {toLines(job?.responsibilities).map((x, idx) => (
+            <p key={idx} className="mb-1 text-base">
               {x}
             </p>
           ))}
@@ -49,8 +55,8 @@ const SingleVolunteerJob = () => {
 
         <div className="mt-8">
           <h4 className="text-sm text-gray-600 font-semibold uppercase mb-1">Requirements</h4>
-          {job?.requirements?.map((x) => (
-            <p key={x} className="mb-1 text-base">
+          {toLines(job?.requirements).map((x, idx) => (
+            <p key={idx} className="mb-1 text-base">
               {x}
             </p>
           ))}
@@ -71,9 +77,9 @@ const SingleVolunteerJob = () => {
             {icons.briefcase}
           </span>
           <div>
-            <h4 className="text-sm font-semibold">{job?.companyName}</h4>
-            <p className="text-sm font-medium text-gray-600 my-1">{job?.companyLocation}</p>
-            <p className="text-sm font-medium text-primary">{job?.contactEmail}</p>
+            <h4 className="text-sm font-semibold">{job?.company || job?.companyName}</h4>
+            <p className="text-sm font-medium text-gray-600 my-1">{job?.location || job?.companyLocation}</p>
+            {job?.contactEmail && <p className="text-sm font-medium text-primary">{job.contactEmail}</p>}
           </div>
         </div>
 

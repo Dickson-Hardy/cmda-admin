@@ -15,18 +15,21 @@ const Tabs = ({ tabs, equalTab = true, activeView, setActiveView, page }) => {
 
   return (
     <div className="w-full mx-auto">
-      <div className="flex sticky w-full lg:justify-between lg:items-center">
+      <div className="flex sticky w-full lg:justify-between lg:items-center gap-2">
         {/* Tab Buttons */}
-        <div className="flex border-b sticky">
+        <div role="tablist" className="flex border-b w-full overflow-x-auto">
           {tabs.map((tab, index) => (
             <button
               key={index}
+              type="button"
+              role="tab"
+              aria-selected={index === activeTab}
               onClick={() => handleTabClick(index)}
               className={classNames(
                 index === activeTab
                   ? "border-b-2 border-primary text-primary"
                   : "border-b border-transparent text-gray",
-                "px-4 py-2 focus:outline-none text-base font-semibold",
+                "px-4 py-2 focus:outline-none text-base font-semibold whitespace-nowrap",
                 equalTab && "flex-1"
               )}
             >
@@ -37,19 +40,25 @@ const Tabs = ({ tabs, equalTab = true, activeView, setActiveView, page }) => {
         {/* toggle view mode */}
 
         {page === "events" && (
-          <div className="hidden lg:flex items-center gap-x-4">
-            <div
-              className={classNames(activeView === "list" && "p-1 bg-[#f5f5f5] rounded-full", "cursor-pointer")}
+          <div className="hidden lg:flex items-center gap-x-2 shrink-0">
+            <button
+              type="button"
+              aria-label="List view"
+              aria-pressed={activeView === "list"}
+              className={classNames(activeView === "list" && "bg-[#f5f5f5]", "p-1.5 rounded-full cursor-pointer")}
               onClick={() => handleViewClick("list")}
             >
               {icons.list}
-            </div>
-            <div
-              className={classNames(activeView === "grid" && "p-1 bg-[#f5f5f5] rounded-full", "cursor-pointer")}
+            </button>
+            <button
+              type="button"
+              aria-label="Grid view"
+              aria-pressed={activeView === "grid"}
+              className={classNames(activeView === "grid" && "bg-[#f5f5f5]", "p-1.5 rounded-full cursor-pointer")}
               onClick={() => handleViewClick("grid")}
             >
               {icons.grid}
-            </div>
+            </button>
           </div>
         )}
       </div>

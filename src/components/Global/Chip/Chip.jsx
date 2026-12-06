@@ -36,10 +36,9 @@ const Chip = ({
           outlined: "bg-transparent text-error border-2 border-error hover:bg-error/20",
         };
       default:
-        // Default to black color styles if an invalid color is provided
         return {
-          filled: "bg-black text-white hover:bg-blackContainer",
-          outlined: "bg-transparent text-ink border-2 border-black hover:bg-black/10",
+          filled: "bg-ink text-white hover:bg-ink/90",
+          outlined: "bg-transparent text-ink border-2 border-ink hover:bg-ink/10",
         };
     }
   };

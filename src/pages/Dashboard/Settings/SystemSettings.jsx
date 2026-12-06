@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import Button from "~/components/Global/Button/Button";
 import ConfirmationModal from "~/components/Global/ConfirmationModal/ConfirmationModal";
@@ -124,6 +125,22 @@ const SystemSettings = () => {
   return (
     <div>
       <PageHeader title="System Settings" subtitle="Manage system backups and configurations" />
+
+      {/* Receipt Designer Shortcut */}
+      <section className="bg-white shadow rounded-xl p-6 mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 className="font-bold text-lg">Receipt Designer &amp; Signature</h3>
+          <p className="text-sm text-gray-600 mt-1">
+            Customize PDF receipt layout, upload your logo or custom template, and upload or draw the authorized signature.
+          </p>
+        </div>
+        <Link
+          to="/settings/receipts"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primaryDark transition-colors shrink-0"
+        >
+          Open Receipt Designer
+        </Link>
+      </section>
 
       {/* Backup Section */}
       <section className="bg-white shadow rounded-xl p-6 mt-8">

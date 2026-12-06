@@ -46,11 +46,15 @@ const SingleResource = () => {
           {singleRes?.category}
         </span>
 
-        {["Artice", "Newsletter"].includes(singleRes?.category) && (
-          <img src={singleRes?.featuredImage} className="w-full max-h-[400px] mb-4" />
+        {["Article", "Newsletter"].includes(singleRes?.category) && singleRes?.featuredImage && (
+          <img
+            src={singleRes.featuredImage}
+            alt={singleRes?.title || "Resource image"}
+            className="w-full max-h-[400px] object-cover rounded-lg mb-4"
+          />
         )}
         <h2 className="font-bold mb-3 text-lg">{singleRes?.title}</h2>
-        <p
+        <div
           id="resource-body"
           className="text-gray-dark mb-6"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(singleRes?.description || "") }}

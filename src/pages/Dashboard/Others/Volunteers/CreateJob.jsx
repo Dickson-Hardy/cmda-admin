@@ -20,39 +20,74 @@ const CreateVolunteerJob = () => {
   const [createJob, { isLoading: isCreating }] = useCreateVolunteerJobMutation();
   const [updateJob, { isLoading: isUpdating }] = useUpdateVolunteerJobMutation();
 
+  const parseList = (val) => {
+    if (Array.isArray(val)) return val.length ? val : [""];
+    if (typeof val === "string" && val.trim()) return val.split("\n").map((s) => s.trim()).filter(Boolean);
+    return [""];
+  };
+
   const {
     handleSubmit,
     register,
+    reset,
     formState: { errors },
   } = useForm({
     mode: "all",
     defaultValues: {
-      title: job?.title,
-      description: job?.description,
-      requirements: job?.requirements,
-      responsibilities: job?.responsibilities,
-      applicationInstructions: job?.applicationInstructions,
-      companyName: job?.companyName,
-      companyLocation: job?.companyLocation,
-      contactEmail: job?.contactEmail,
-      closingDate: job?.closingDate?.split("T")[0],
+      title: "",
+      description: "",
+      requirements: [""],
+      responsibilities: [""],
+      applicationInstructions: "",
+      companyName: "",
+      companyLocation: "",
+      closingDate: "",
     },
   });
 
   const onSubmit = (payload) => {
+    const responsibilitiesStr = (Array.isArray(payload.responsibilities)
+      ? payload.responsibilities
+      : [payload.responsibilities]
+    )
+      .map((s) => String(s || "").trim())
+      .filter(Boolean)
+      .join("\n");
+    const requirementsStr = (Array.isArray(payload.requirements) ? payload.requirements : [payload.requirements])
+      .map((s) => String(s || "").trim())
+      .filter(Boolean)
+      .join("\n");
+
+    const dtoPayload = {
+      title: payload.title,
+      description: payload.description,
+      ...(responsibilitiesStr ? { responsibilities: responsibilitiesStr } : {}),
+      ...(requirementsStr ? { requirements: requirementsStr } : {}),
+      ...(payload.applicationInstructions ? { applicationInstructions: payload.applicationInstructions } : {}),
+      ...(payload.companyName ? { company: payload.companyName } : {}),
+      ...(payload.companyLocation ? { location: payload.companyLocation } : {}),
+      ...(payload.closingDate ? { closingDate: payload.closingDate } : {}),
+    };
+
     if (id && job) {
-      updateJob({ id, body: payload })
+      updateJob({ id, body: dtoPayload })
         .unwrap()
         .then((res) => {
-          toast.success("Volunteer job UPDATED ssuccessfully");
-          navigate(`/others/jobs/${res.data._id}`);
+          toast.success("Volunteer job UPDATED successfully");
+          navigate(`/others/jobs/${res?.data?._id || id}`);
+        })
+        .catch((error) => {
+          toast.error(error?.data?.message || "Failed to update volunteer job");
         });
     } else {
-      createJob(payload)
+      createJob(dtoPayload)
         .unwrap()
         .then((res) => {
-          toast.success("Volunteer job CREATED ssuccessfully");
-          navigate(`/others/jobs/${res.data._id}`);
+          toast.success("Volunteer job CREATED successfully");
+          navigate(`/others/jobs/${res?.data?._id}`);
+        })
+        .catch((error) => {
+          toast.error(error?.data?.message || "Failed to create volunteer job");
         });
     }
   };
@@ -62,10 +97,22 @@ const CreateVolunteerJob = () => {
 
   useEffect(() => {
     if (job) {
-      setRequirements(job.requirements);
-      setResponsibilities(job.responsibilities);
+      const nextReqs = parseList(job.requirements);
+      const nextResps = parseList(job.responsibilities);
+      setRequirements(nextReqs);
+      setResponsibilities(nextResps);
+      reset({
+        title: job.title || "",
+        description: job.description || "",
+        requirements: nextReqs,
+        responsibilities: nextResps,
+        applicationInstructions: job.applicationInstructions || "",
+        companyName: job.company || job.companyName || "",
+        companyLocation: job.location || job.companyLocation || "",
+        closingDate: job.closingDate?.split("T")[0] || "",
+      });
     }
-  }, [job]);
+  }, [job, reset]);
 
   return (
     <div>
@@ -148,10 +195,9 @@ const CreateVolunteerJob = () => {
           </div>
           <TextArea label="applicationInstructions" errors={errors} register={register} rows={2} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 gap-x-8">
-            <TextInput label="companyName" register={register} errors={errors} required />
-            <TextInput label="contactEmail" type="email" register={register} errors={errors} required />
+            <TextInput label="companyName" title="Company / Organization" register={register} errors={errors} required />
+            <TextInput label="companyLocation" title="Location" register={register} errors={errors} required />
           </div>
-          <TextInput label="companyLocation" register={register} errors={errors} required />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <TextInput label="closingDate" type="date" register={register} errors={errors} required />
           </div>

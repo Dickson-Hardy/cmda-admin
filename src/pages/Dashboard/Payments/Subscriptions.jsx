@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import icons from "~/assets/js/icons";
 import MembersFilterModal from "~/components/Dashboard/Members/MembersFilterModal";
@@ -16,10 +16,12 @@ import { useRefreshPendingPaymentMutation } from "~/redux/api/pendingPaymentsApi
 import { classNames } from "~/utilities/classNames";
 import convertToCapitalizedWords from "~/utilities/convertToCapitalizedWords";
 import { downloadFile } from "~/utilities/fileDownloader";
+import { downloadAuthenticatedFile } from "~/utilities/downloadAuthenticatedFile";
 import formatDate from "~/utilities/fomartDate";
 import { formatCurrency } from "~/utilities/formatCurrency";
 
 const Subscriptions = () => {
+  const dispatch = useDispatch();
   const accessToken = useSelector((state) => state.token.accessToken);
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
@@ -58,54 +60,19 @@ const Subscriptions = () => {
 
   const [loadingReceipt, setLoadingReceipt] = useState(null);
 
-  const handleDownloadReceipt = async (subscriptionId, downloadOnly = false) => {
+  const handleDownloadReceipt = async (subscriptionId, downloadOnly = true) => {
     try {
       setLoadingReceipt(subscriptionId);
-      const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, ""); // Remove trailing slash
-      const response = await fetch(`${baseUrl}/subscriptions/${subscriptionId}/receipt`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
+      await downloadAuthenticatedFile({
+        path: `/subscriptions/${subscriptionId}/receipt`,
+        filename: `CMDA-Receipt-${subscriptionId}.pdf`,
+        accessToken,
+        dispatch,
+        openInNewTab: !downloadOnly,
       });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Receipt error:", response.status, errorText);
-        throw new Error(`Failed to download receipt: ${response.status}`);
-      }
-
-      const blob = await response.blob();
-
-      // Verify we got a PDF
-      if (blob.size === 0) {
-        throw new Error("Empty PDF received");
-      }
-
-      // Create a PDF blob
-      const pdfBlob = new Blob([blob], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(pdfBlob);
-
       if (downloadOnly) {
-        // Trigger download
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `CMDA-Receipt-${subscriptionId}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
         toast.success("Receipt downloaded successfully");
-      } else {
-        // Open in new tab for viewing
-        const newWindow = window.open(url, "_blank");
-        if (!newWindow) {
-          throw new Error("Pop-up blocked. Please allow pop-ups for this site.");
-        }
       }
-
-      // Cleanup after delay
-      setTimeout(() => {
-        window.URL.revokeObjectURL(url);
-      }, 10000);
     } catch (error) {
       console.error("Error downloading receipt:", error);
       toast.error(error.message || "Failed to download receipt. Please try again.");
@@ -132,13 +99,15 @@ const Subscriptions = () => {
       return col.accessor === "_id" ? (
         <div className="flex gap-2">
           <button
-            onClick={() => handleDownloadReceipt(value)}
+            type="button"
+            onClick={() => handleDownloadReceipt(value, false)}
             disabled={loadingReceipt === value}
             className="text-primary hover:text-dark underline text-sm font-medium disabled:opacity-50"
           >
             {loadingReceipt === value ? "Loading..." : "View Receipt"}
           </button>
           <button
+            type="button"
             onClick={() => handleDownloadReceipt(value, true)}
             disabled={loadingReceipt === value}
             className="text-dark hover:text-primary underline text-sm font-medium disabled:opacity-50"
@@ -158,22 +127,22 @@ const Subscriptions = () => {
         <span
           className={classNames(
             "capitalize px-4 py-2 rounded text-xs font-medium",
-            item.user.role === "Student"
+            item.user?.role === "Student"
               ? "bg-onPrimaryContainer text-primary"
-              : item.user.role === "Doctor"
+              : item.user?.role === "Doctor"
                 ? "bg-onSecondaryContainer text-secondary"
                 : "bg-onTertiaryContainer text-tertiary"
           )}
         >
-          {item.user.role}
+          {item.user?.role || "--"}
         </span>
       ) : col.accessor === "createdAt" ? (
         formatDate(value).dateTime
       ) : col.accessor === "user.fullName" ? (
         <span>
-          <b className="font-semibold">{item.user.fullName}</b>
+          <b className="font-semibold">{item.user?.fullName || "--"}</b>
           <br />
-          {item.user.region}
+          {item.user?.region || ""}
         </span>
       ) : col.accessor === "amount" ? (
         formatCurrency(value, item.currency)

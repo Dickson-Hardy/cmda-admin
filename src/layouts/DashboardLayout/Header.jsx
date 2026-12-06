@@ -5,7 +5,7 @@ import icons from "~/assets/js/icons";
 import Dropdown from "~/components/Global/Dropdown/DropDown";
 import ConfirmationModal from "~/components/Global/ConfirmationModal/ConfirmationModal";
 import Logo from "~/components/Global/Logo/Logo";
-import { setUser } from "~/redux/features/auth/authSlice";
+import { logout, setUser } from "~/redux/features/auth/authSlice";
 import { clearTokens } from "~/redux/features/auth/tokenSlice";
 import { classNames } from "~/utilities/classNames";
 
@@ -17,9 +17,10 @@ const Header = ({ onToggleSidebar, unreadMessagesCount }) => {
   const [logoutOpen, setLogoutOpen] = useState(false);
 
   const handleLogout = () => {
-    window.location.href = "/login";
     dispatch(clearTokens());
     dispatch(setUser(null));
+    dispatch(logout());
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -33,13 +34,14 @@ const Header = ({ onToggleSidebar, unreadMessagesCount }) => {
         >
           {icons.menu}
         </button>
-        {/* Logo */}
-        <Logo className="w-auto max-w-[140px] h-10 sm:h-14 object-contain" />
+        {/* Logo (shown on mobile/tablet; desktop uses Sidebar logo) */}
+        <Logo className="w-auto max-w-[140px] h-10 sm:h-12 object-contain lg:hidden" />
 
         <div className="flex-1" />
         {/* Message Icon */}
         <button
           type="button"
+          aria-label="Messages"
           className="relative inline-flex items-center p-1.5 text-xl font-medium text-center text-primary rounded-lg hover:bg-onPrimary focus-visible:ring-2 focus-visible:ring-primary/40"
           onClick={() => navigate("/messaging")}
         >
@@ -53,7 +55,11 @@ const Header = ({ onToggleSidebar, unreadMessagesCount }) => {
         {/* Avatar Dropdown */}
         <Dropdown
           toggleElement={
-            <button className="inline-flex items-center gap-2 hover:bg-onPrimary transition rounded-lg">
+            <button
+              type="button"
+              aria-label="Account menu"
+              className="inline-flex items-center gap-2 hover:bg-onPrimary transition rounded-lg"
+            >
               <span className="size-12 bg-onPrimary rounded-full inline-flex items-center justify-center text-3xl text-primary">
                 {icons.person}
               </span>

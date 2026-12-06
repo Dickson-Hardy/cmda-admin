@@ -51,6 +51,7 @@ const DashboardFaithEntryPage = () => {
           <SearchBar
             onSearch={(v) => {
               setFaithEntries([]);
+              setPage(1);
               setSearchBy(v);
             }}
             placeholder="Search..."

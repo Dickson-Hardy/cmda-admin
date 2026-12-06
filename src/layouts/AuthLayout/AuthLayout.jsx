@@ -8,14 +8,14 @@ const AuthLayout = ({ withOutlet = true, children }) => {
   const pathname = location.pathname;
 
   return (
-    <div className="h-screen flex w-full">
+    <div className="min-h-dvh flex w-full">
       <div
         className={classNames(
-          "h-full w-full hidden lg:flex flex-col relative",
+          "min-h-dvh w-full hidden lg:flex flex-col relative",
           ["/forgot-password", "/reset-password"].includes(pathname) && "lg:hidden"
         )}
       >
-        <img src={authImg} className="w-full h-full  z-10 absolute inset-0" />
+        <img src={authImg} alt="CMDA Nigeria community" className="w-full h-full object-cover z-10 absolute inset-0" />
       </div>
       <div className="h-full w-full overflow-y-auto">
         <div className="min-h-full w-full flex flex-col items-center justify-center gap-6 p-4 sm:p-6 lg:p-8">

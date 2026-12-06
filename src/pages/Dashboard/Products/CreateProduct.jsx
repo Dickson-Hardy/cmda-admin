@@ -9,7 +9,11 @@ import Select from "~/components/Global/FormElements/Select/Select";
 import TextArea from "~/components/Global/FormElements/TextArea/TextArea";
 import TextInput from "~/components/Global/FormElements/TextInput/TextInput";
 import PageHeader from "~/components/Global/PageHeader/PageHeader";
-import { useCreateProductMutation, useUpdateProductBySlugMutation } from "~/redux/api/productsApi";
+import {
+  useCreateProductMutation,
+  useGetProductBySlugQuery,
+  useUpdateProductBySlugMutation,
+} from "~/redux/api/productsApi";
 import { formatCurrency } from "~/utilities/formatCurrency";
 
 const ADDITIONAL_IMAGE_LIMIT = 4;
@@ -18,8 +22,12 @@ const CATEGORIES = ["Journals & Magazines", "Customized wears", "Publications (B
 const CreateProductPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const edit = searchParams.get("slug");
-  const product = useLocation().state?.product;
+  const edit = searchParams.get("slug") || searchParams.get("edit");
+  const locationProduct = useLocation().state?.product;
+  const { data: fetchedProduct } = useGetProductBySlugQuery(edit, {
+    skip: !edit || Boolean(locationProduct),
+  });
+  const product = locationProduct || fetchedProduct;
   const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
   const [editProduct, { isLoading: isUpdating }] = useUpdateProductBySlugMutation();
 
@@ -38,7 +46,7 @@ const CreateProductPage = () => {
         setValue(key, product?.[key]);
       });
       setImage(product.featuredImageUrl);
-      setValue("sizes", product?.sizes.join(", "));
+      setValue("sizes", Array.isArray(product?.sizes) ? product.sizes.join(", ") : product?.sizes || "");
     } else {
       reset();
       setImage(null);
@@ -63,16 +71,17 @@ const CreateProductPage = () => {
   };
 
   const onSubmit = (payload) => {
-    if (!product && !featuredImage) return toast.error("Featured image is required");
-    payload = {
+    const isEditMode = Boolean(product || edit);
+    if (!isEditMode && !featuredImage) return toast.error("Featured image is required");
+    const nextPayload = {
       ...payload,
       price: +payload.price,
       priceUSD: +payload.priceUSD,
-      featuredImage,
-      ...(!product
+      ...(featuredImage ? { featuredImage } : {}),
+      ...(!isEditMode
         ? {
             additionalImages: JSON.stringify(
-              payload.additionalImages
+              (payload.additionalImages || [])
                 .map((item, i) =>
                   i < additionalImages
                     ? { name: colors ? item.name : "Additional " + (i + 1), color: item.color || null }
@@ -80,36 +89,45 @@ const CreateProductPage = () => {
                 )
                 .filter(Boolean)
             ),
-            additionalImageFiles: payload.additionalImages
-              .map((item, i) => (i < additionalImages ? item.file[0] : null))
+            additionalImageFiles: (payload.additionalImages || [])
+              .map((item, i) => (i < additionalImages ? item.file?.[0] : null))
               .filter(Boolean),
           }
         : {}),
     };
 
     const formData = new FormData();
-    Object.entries(payload).forEach(([key, value]) => {
+    Object.entries(nextPayload).forEach(([key, value]) => {
+      if (value === undefined || value === null) return;
       if (Array.isArray(value)) {
         value.forEach((item) => {
-          formData.append(key, item);
+          if (item !== undefined && item !== null) formData.append(key, item);
         });
       } else {
         formData.append(key, value);
       }
     });
 
-    if (!product && !edit) {
+    if (!isEditMode) {
       createProduct(formData)
         .unwrap()
         .then(() => {
           toast.success("Product ADDED successfully");
           navigate("/products");
+        })
+        .catch((error) => {
+          toast.error(error?.data?.message || "Failed to create product");
         });
     } else {
-      editProduct({ body: formData, slug: product?.slug })
+      const targetSlug = product?.slug || edit;
+      editProduct({ body: formData, slug: targetSlug })
         .unwrap()
         .then(() => {
           toast.success("Product UPDATED successfully");
+          navigate("/products");
+        })
+        .catch((error) => {
+          toast.error(error?.data?.message || "Failed to update product");
         });
     }
   };

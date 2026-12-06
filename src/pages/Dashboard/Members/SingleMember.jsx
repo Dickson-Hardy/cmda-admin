@@ -35,7 +35,7 @@ const SingleMember = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [openSub, setOpenSub] = useState(false);
   const [openLifetime, setOpenLifetime] = useState(false);
-  const { data: allTrainings, isLoadingTrainings } = useGetAllTrainingsQuery(
+  const { data: allTrainings, isLoading: isLoadingTrainings } = useGetAllTrainingsQuery(
     { membersGroup: member?.role },
     { skip: !member }
   );
@@ -138,7 +138,7 @@ const SingleMember = () => {
 
   return (
     <div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <BackButton label="Back to Members List" to="/members" />
         <Button
           variant="outlined"
@@ -169,8 +169,8 @@ const SingleMember = () => {
         <Button label="Edit" onClick={() => navigate(`/members/new?edit=${membershipId}`)} />
       </div>
 
-      <div className="flex flex-wrap gap-8 mt-8">
-        <section className="bg-white shadow-sm rounded-xl w-full lg:w-2/5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
+        <section className="bg-white shadow-sm rounded-xl p-6 lg:col-span-5">
           <div className="flex justify-center">
             <span className="size-24 bg-onPrimary rounded-full inline-flex items-center justify-center text-6xl text-primary">
               {icons.person}
@@ -187,7 +187,7 @@ const SingleMember = () => {
           </div>
         </section>
 
-        <section className="bg-white shadow rounded-xl w-full pt-6 lg:w-3/5">
+        <section className="bg-white shadow rounded-xl pt-6 lg:col-span-7">
           <div className="flex items-center justify-between gap-6 px-6 pb-6">
             <h3 className="font-bold text-base">Training Records</h3>
           </div>

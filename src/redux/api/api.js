@@ -2,10 +2,9 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { setTokens, clearTokens } from "~/redux/features/auth/tokenSlice";
 import { logout } from "~/redux/features/auth/authSlice";
 import { refreshSession } from "~/utilities/refreshSession";
+import { API_BASE_URL } from "~/utilities/apiBaseUrl";
 
-const baseUrl =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? "https://cmdabackend-38258a63fa98.herokuapp.com" : "http://localhost:3000");
+const baseUrl = API_BASE_URL;
 
 if (import.meta.env.DEV) {
   console.log("API Base URL:", baseUrl);
@@ -46,17 +45,48 @@ export const api = createApi({
   keepUnusedDataFor: 60,
   endpoints: () => ({}),
   tagTypes: [
-    "SUPPORT",
-    "DEVOTIONALS",
-    "EMAIL_LOGS",
+    "ADM_PROFILE",
     "ADMIN_NOTIFICATIONS",
-    "PROJECT_DELIVERABLES",
-    "SERVICE_SUBSCRIPTIONS",
-    "CONTACTS",
+    "ADMINS",
+    "ALL_NOTIFICATIONS",
     "CHAPTERS",
+    "CONFERENCES",
+    "CONTACTS",
+    "DEVOTIONALS",
+    "DONATION_STATS",
+    "DONATIONS",
+    "EMAIL_LOGS",
+    "EVENTS",
+    "EVT_STATS",
+    "FAITH",
+    "JOB_STATS",
+    "JOBS",
+    "MEMBER_ANALYTICS",
+    "MEMBERS",
+    "MEMBERS_STATS",
+    "NOTIFICATIONS_STATS",
+    "ORDER_STATS",
+    "ORDERS",
+    "PENDING_DONATIONS",
+    "PENDING_EVENTS",
+    "PENDING_PAYMENTS",
+    "PENDING_STATS",
+    "PENDING_SUBSCRIPTIONS",
+    "PRD_STATS",
+    "PRODUCTS",
+    "PROJECT_DELIVERABLES",
+    "RECEIPT_SETTINGS",
+    "RESOURCES",
+    "RSC_STATS",
+    "SERVICE_SUBSCRIPTIONS",
     "SINGLE_MEM",
-    "SUBS",
     "SUB_STATS",
+    "SUBS",
+    "SUPPORT",
+    "TRAINING",
+    "TRAINING_STATS",
+    "TRAININGS",
+    "TRANSITIONS",
     "UK_SUB_STATUS",
   ],
 });

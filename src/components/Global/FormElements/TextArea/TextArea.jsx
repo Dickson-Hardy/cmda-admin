@@ -11,36 +11,48 @@ const TextArea = ({
   name,
   placeholder,
   className,
-  divClassName, // container's className,
+  divClassName,
   rows = 4,
-  required = "This field is required", // set to false if not required or pass custom error message as string
-  showTitleLabel = true, // whether to show label or title of input above the component
+  required = false,
+  showTitleLabel = true,
 }) => {
+  const fieldName = name || label;
+  const errorMessage = errors?.[fieldName]?.message || errors?.[label]?.message;
+  const errorId = fieldName ? `${fieldName}-error` : undefined;
+  const registerProps =
+    register && fieldName
+      ? register(fieldName, {
+          required: required && typeof required === "boolean" ? "This field is required" : required,
+          ...rules,
+        })
+      : {};
+
   return (
     <div className={divClassName}>
       {showTitleLabel && (
-        <label htmlFor={label} className="block mb-1 text-sm font-semibold text-ink">
+        <label htmlFor={fieldName} className="block mb-1 text-sm font-semibold text-ink">
           {title || convertToCapitalizedWords(label)}
-          {required ? <span className="text-error">*</span> : null}
+          {required ? <span className="text-error ml-px">*</span> : null}
         </label>
       )}
       <textarea
-        id={label}
-        name={name || label}
+        id={fieldName}
+        name={fieldName}
         rows={rows}
+        aria-invalid={Boolean(errorMessage) || undefined}
+        aria-describedby={errorMessage && errorId ? errorId : undefined}
         className={classNames(
-          "bg-white border border-gray placeholder:text-[gray] placeholder:text-xs rounded-lg block w-full text-sm p-3",
+          "bg-white border border-gray placeholder:text-gray placeholder:text-xs rounded-lg block w-full text-sm p-3",
           "focus:ring focus:ring-primary/25 focus:outline-none focus:bg-white focus:border-transparent transition-all",
-          errors?.[label]?.message && "border-error",
+          errorMessage && "border-error",
           className
         )}
-        {...register(label, {
-          required: required && typeof required === "boolean" ? "This field is required" : required,
-          ...rules,
-        })}
+        {...registerProps}
         placeholder={placeholder}
       />
-      <FormError error={errors?.[label]?.message} />
+      <div id={errorId}>
+        <FormError error={errorMessage} />
+      </div>
     </div>
   );
 };
